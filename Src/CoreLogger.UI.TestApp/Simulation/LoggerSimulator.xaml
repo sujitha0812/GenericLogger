@@ -1,0 +1,129 @@
+﻿<ui:FluentWindow x:Class="CoreLogger.UI.TestApp.LoggerSimulator"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:local="clr-namespace:CoreLogger.UI.TestApp"
+                 xmlns:LoggerUI="clr-namespace:CoreLogger.UI;assembly=CoreLogger.UI"
+                 mc:Ignorable="d"
+                 WindowState="Maximized"
+        Title="LoggerSimulator" Height="450" Width="800">
+        <!-- This is a class-library project (no App.xaml). Each XAML file     -->
+        <!-- that uses the shared styles merges CoreLoggerStyles.xaml for      -->
+        <!-- itself via an assembly-qualified pack URI — a bare relative       -->
+        <!-- Source path is resolved against the app root, not against this   -->
+        <!-- file's own folder (this window lives under .../Settings/), so    -->
+        <!-- it's unreliable once files sit in subfolders. Merging only here  -->
+        <!-- and not in SettingsViewer/BackupLogsViewer/TamperVerifyViewer    -->
+        <!-- would also not be enough: each of those UserControls parses its  -->
+        <!-- own XAML (and resolves its own StaticResource lookups) in its    -->
+        <!-- constructor, before it's attached under this window.             -->
+        <!-- IMPORTANT: replace "CoreLogger.UI" below with your actual        -->
+        <!-- project's AssemblyName if it differs (check the .csproj).        -->
+        <!-- Do NOT merge wpf-ui's own theme dictionaries here — Wpf.Ui's     -->
+        <!-- controls (ui:Button, ui:TextBox, etc.) already pull their        -->
+        <!-- default templates from that library's own Generic.xaml; you      -->
+        <!-- only need ApplicationThemeManager.Apply(...) in code if you want -->
+        <!-- to switch light/dark mode.                                       -->
+        <ui:FluentWindow.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.MergedDictionaries>
+                    <ResourceDictionary Source="pack://application:,,,/CoreLogger.UI;component/Themes/CoreLoggerStyles.xaml" />
+                </ResourceDictionary.MergedDictionaries>
+            </ResourceDictionary>
+        </ui:FluentWindow.Resources>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <!-- Title Bar -->
+            <ui:TitleBar Grid.Row="0"
+                         Background="{StaticResource AccentBrush}"
+                         Foreground="White"
+                         ButtonsForeground="White"
+                         ButtonsBackground="{StaticResource AccentHoverBrush}"
+                         FontSize="24"
+                         FontWeight="DemiBold"
+                         Title="Core Logger"
+                         ShowMinimize="True"
+                         ShowMaximize="True"
+                         ShowClose="True">
+                <ui:TitleBar.Icon>
+                    <ui:ImageIcon Source="/CoreLogger.UI;component/Assets/LucidLogoIcon.ico"
+                                  Width="28"
+                                  Height="28"
+                                  Margin="0,-15,0,-15" />
+                    <!-- ← add this -->
+                </ui:TitleBar.Icon>
+            </ui:TitleBar>
+            <!-- Main Content -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="330" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- LEFT SIDE -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <!-- TREE VIEW -->
+                    <TreeView x:Name="LoggerTreeView"
+                              Grid.Row="0"
+                              Margin="10"
+                              SelectedItemChanged="OnTreeViewSelectedItemChanged">
+                        <!-- Settings -->
+                        <TreeViewItem Style="{StaticResource AppTreeViewItemStyle}"
+                                      Tag="Settings"
+                                      IsSelected="True"
+                                      IsExpanded="True">
+                            <TreeViewItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Settings24"
+                                                   Style="{StaticResource TreeViewRowIconStyle}" />
+                                    <TextBlock Text="Settings"
+                                               Style="{StaticResource TreeViewRowTextStyle}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </TreeViewItem.Header>
+                            <TreeViewItem.ItemContainerStyle>
+                                <StaticResource ResourceKey="AppTreeViewItemStyle" />
+                            </TreeViewItem.ItemContainerStyle>
+                            <TreeViewItem.ItemsSource>
+                                <Binding Path="CategoryItems" />
+                            </TreeViewItem.ItemsSource>
+                        </TreeViewItem>
+                        <!-- Backup Engine -->
+                        <TreeViewItem Style="{StaticResource AppTreeViewItemStyle}"
+                                      Tag="Simulate"
+                                      IsExpanded="True">
+                            <TreeViewItem.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Beaker24"
+                                                   Style="{StaticResource TreeViewRowIconStyle}" />
+                                    <TextBlock Text="Simulate"
+                                               Style="{StaticResource TreeViewRowTextStyle}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </TreeViewItem.Header>
+                        </TreeViewItem>
+                    </TreeView>
+                    <!-- ACTION BUTTONS -->
+                </Grid>
+                <!-- RIGHT SIDE -->
+                <Border Grid.Column="1"
+                        Background="White">
+                    <Grid>
+                    <LoggerUI:SettingsViewer x:Name="SettingsViewerControl"
+                                              Visibility="Visible" />
+                    <local:LogEntryControl x:Name="LogEntryControl"
+                                                Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+</ui:FluentWindow>

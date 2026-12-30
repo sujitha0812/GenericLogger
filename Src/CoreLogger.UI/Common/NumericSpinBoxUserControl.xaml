@@ -1,0 +1,69 @@
+﻿<UserControl x:Class="CoreLogger.UI.NumericSpinBoxUserControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             x:Name="x_NumericSpinBoxUserControl"
+             d:DesignHeight="100"
+             d:DesignWidth="200"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Themes/Generic.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border ToolTip="{Binding SettingsToolTip,ElementName=x_NumericSpinBoxUserControl}">
+        <Grid x:Name="x_NumericLayoutRoot">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Label x:Name="x_ChildHeader"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Foreground="Black"
+                   Content="{Binding HeaderName, ElementName=x_NumericSpinBoxUserControl}" />
+            <Grid x:Name="x_ValuePanel"
+                  Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <RepeatButton MinWidth="40"
+                              MinHeight="40"
+                              Style='{DynamicResource Style_RepeatBtn}'
+                              BorderThickness="0"
+                              Click="OnDecrement_Click"
+                              Content="&#xE949;"
+                              FontFamily="Segoe MDL2 Assets"
+                              Background='#1a76c6'
+                              Foreground="White" />
+                <TextBox x:Name="x_ValueBox"
+                         Grid.Column="1"
+                         Margin="2,0,2,0"
+                         HorizontalContentAlignment="Center"
+                         VerticalContentAlignment="Center"
+                         GotFocus="x_ValueBox_GotFocus"
+                         MouseLeave="x_ValueBox_MouseLeave"
+                         KeyDown="x_ValueBox_KeyDown"
+                         LostFocus="x_ValueBox_LostFocus"
+                         PreviewTextInput="x_ValueBox_PreviewTextInput"
+                         Text="{Binding DefaultValue, ElementName=x_NumericSpinBoxUserControl}" />
+                <RepeatButton MinWidth="40"
+                              MinHeight="40"
+                              Style='{StaticResource Style_RepeatBtn}'
+                              BorderThickness="0"
+                              Grid.Column="2"
+                              Click="OnIncrement_Click"
+                              Content="&#xE710;"
+                              FontFamily="Segoe MDL2 Assets"
+                              Background='#1a76c6'
+                              Foreground="White" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

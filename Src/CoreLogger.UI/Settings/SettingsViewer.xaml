@@ -1,0 +1,615 @@
+﻿<UserControl x:Class="CoreLogger.UI.SettingsViewer"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:local="clr-namespace:CoreLogger.UI"
+             mc:Ignorable="d">
+    <!-- No App.xaml in this library project, and merging the dictionary  -->
+    <!-- only at CoreLoggerWindow level isn't enough — this UserControl's  -->
+    <!-- own StaticResource lookups resolve in its own InitializeComponent -->
+    <!-- before it's attached under any parent, so it merges the shared    -->
+    <!-- dictionary itself. Replace "CoreLogger.UI" if your AssemblyName   -->
+    <!-- differs.                                                          -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/CoreLogger.UI;component/Themes/CoreLoggerStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="5">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <!-- ===================================================== -->
+            <!-- PAGE HEADER                                            -->
+            <!-- ===================================================== -->
+            <StackPanel Grid.Row="0"
+                        Margin="10,5,10,15">
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource IconBadgeStyle}">
+                        <ui:SymbolIcon Symbol="Settings24"
+                                       Width="20"
+                                       Height="20"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="General Settings"
+                                   Style="{StaticResource PageTitleStyle}"
+                                   FontSize="22" />
+                        <TextBlock Text="Configure logging behavior and category settings."
+                                   Style="{StaticResource PageSubtitleStyle}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+            <!-- ===================================================== -->
+            <!-- Core Properties + Backup                               -->
+            <!-- ===================================================== -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- Core Properties -->
+                <Border Grid.Column="0">
+                    <Border.Style>
+                        <Style TargetType="Border"
+                               BasedOn="{StaticResource CardStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCoreSettingsChanged, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                             Value="True">
+                                    <Setter Property="BorderBrush"
+                                            Value="Red" />
+                                    <Setter Property="BorderThickness"
+                                            Value="2" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Row="0"
+                                    Grid.ColumnSpan="2"
+                                    Orientation="Horizontal"
+                                    Margin="0,0,0,12">
+                            <ui:SymbolIcon Symbol="Settings24"
+                                           Style="{StaticResource SectionHeaderIconStyle}" />
+                            <TextBlock Text="Core Properties"
+                                       Style="{StaticResource SectionHeaderStyle}" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="1"
+                                   Grid.Column="0"
+                                   Text="Default Log Path"
+                                   Style="{StaticResource FieldLabelStyle}" />
+                        <Grid Grid.Row="1"
+                              Grid.Column="1"
+                              Style="{StaticResource FieldGridStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0"
+                                        Style="{StaticResource InputTextBoxStyle}"
+                                        Text="{Binding DefaultLogPath, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <ui:Button Grid.Column="1"
+                                       Style="{StaticResource IconButtonStyle}"
+                                       Icon="{ui:SymbolIcon Folder48}"
+                                       Click="DefaultLogPathButtonClicked" />
+                        </Grid>
+                        <TextBlock Grid.Row="2"
+                                   Grid.Column="0"
+                                   Text="Correlation Mode"
+                                   Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Grid.Row="2"
+                                  Grid.Column="1"
+                                  SelectionChanged="OnComboBoxSelectionChanged"
+                                  Style="{StaticResource InputComboBoxStyle}"
+                                  ItemsSource="{Binding Source={StaticResource CorrelationModeValues}}"
+                                  SelectedItem="{Binding CorrelationMode, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <TextBlock Grid.Row="3"
+                                   Grid.Column="0"
+                                   Text="Rolling Period"
+                                   Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Grid.Row="3"
+                                  Grid.Column="1"
+                                  SelectionChanged="OnComboBoxSelectionChanged"
+                                  Style="{StaticResource InputComboBoxStyle}"
+                                  ItemsSource="{Binding Source={StaticResource RollingPeriodValues}}"
+                                  SelectedItem="{Binding RollingPeriod, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </Grid>
+                </Border>
+                <!-- Backup -->
+                <Border Grid.Column="1">
+                    <Border.Style>
+                        <Style TargetType="Border"
+                               BasedOn="{StaticResource CardStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBackupSettingsChanged, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                             Value="True">
+                                    <Setter Property="BorderBrush"
+                                            Value="Red" />
+                                    <Setter Property="BorderThickness"
+                                            Value="2" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Row="0"
+                                    Grid.ColumnSpan="2"
+                                    Orientation="Horizontal"
+                                    Margin="0,0,0,12">
+                            <ui:SymbolIcon Symbol="FolderArrowRight16"
+                                           Style="{StaticResource SectionHeaderIconStyle}" />
+                            <TextBlock Text="Backup"
+                                       Style="{StaticResource SectionHeaderStyle}" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="1"
+                                   Grid.Column="0"
+                                   Text="Backup Type"
+                                   Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox Grid.Row="1"
+                                  Grid.Column="1"
+                                  Style="{StaticResource InputComboBoxStyle}"
+                                  SelectionChanged="OnComboBoxSelectionChanged"
+                                  ItemsSource="{Binding Source={StaticResource BackupTypeValues}}"
+                                  SelectedItem="{Binding BackupType, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <TextBlock Grid.Row="2"
+                                   Grid.Column="0"
+                                   Text="Destination Path"
+                                   Style="{StaticResource FieldLabelStyle}" />
+                        <Grid Grid.Row="2"
+                              Grid.Column="1"
+                              Style="{StaticResource FieldGridStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0"
+                                        Style="{StaticResource InputTextBoxStyle}"
+                                        Text="{Binding BackupDestinationPath, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <ui:Button Grid.Column="1"
+                                       Style="{StaticResource IconButtonStyle}"
+                                       Icon="{ui:SymbolIcon Folder48}"
+                                       Click="BackupPathButtonClicked" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+            <!-- ===================================================== -->
+            <!-- Categories                                             -->
+            <!-- ===================================================== -->
+            <Border Grid.Row="2"
+                    Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource IconBadgeStyle}">
+                            <ui:SymbolIcon Symbol="Settings24"
+                                           Width="20"
+                                           Height="20"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{Binding CategoryAttributes.LogName,
+                                          RelativeSource={RelativeSource AncestorType=UserControl},
+                                          TargetNullValue=Log Category}"
+                                   Style="{StaticResource PageTitleStyle}"
+                                   FontSize="22" />
+                    </StackPanel>
+                    <Grid Margin="15">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <!-- General -->
+                        <Border Grid.Column="0"
+                                Grid.Row="0"
+                                Grid.RowSpan="2">
+                            <Border.Style>
+                                <Style TargetType="Border"
+                                       BasedOn="{StaticResource CardStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsGeneralSettingsChanged, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                     Value="True">
+                                            <Setter Property="BorderBrush"
+                                                    Value="Red" />
+                                            <Setter Property="BorderThickness"
+                                                    Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Row="0"
+                                            Grid.ColumnSpan="2"
+                                            Orientation="Horizontal"
+                                            Margin="0,0,0,12">
+                                    <ui:SymbolIcon Symbol="Settings24"
+                                                   Style="{StaticResource SectionHeaderIconStyle}" />
+                                    <TextBlock Text="General"
+                                               Style="{StaticResource SectionHeaderStyle}" />
+                                </StackPanel>
+                                <TextBlock Grid.Row="1"
+                                           Grid.Column="0"
+                                           Text="Log Category"
+                                           Style="{StaticResource FieldLabelStyle}" />
+                                <ui:TextBox Grid.Row="1"
+                                            Grid.Column="1"
+                                            Style="{StaticResource InputTextBoxStyle}"
+                                            Text="{Binding CategoryAttributes.LogName, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <TextBlock Grid.Row="2"
+                                           Grid.Column="0"
+                                           Text="Log Path"
+                                           Style="{StaticResource FieldLabelStyle}" />
+                                <Grid Grid.Row="2"
+                                      Grid.Column="1"
+                                      Style="{StaticResource FieldGridStyle}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:TextBox Grid.Column="0"
+                                                Style="{StaticResource InputTextBoxStyle}"
+                                                Text="{Binding CategoryAttributes.LogPath, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                HorizontalAlignment="Stretch" />
+                                    <ui:Button Grid.Column="1"
+                                               Style="{StaticResource IconButtonStyle}"
+                                               Icon="{ui:SymbolIcon Folder48}"
+                                               Click="CategoryLogPathButtonClicked" />
+                                </Grid>
+                                <TextBlock Grid.Row="3"
+                                           Grid.Column="0"
+                                           Text="Performance Log"
+                                           Style="{StaticResource FieldLabelStyle}" />
+                                <ui:ToggleSwitch Grid.Row="3"
+                                                 Grid.Column="1"
+                                                 Checked="OnCheckChanged"
+                                                 Unchecked="OnCheckChanged"
+                                                 Style="{StaticResource AppToggleSwitchStyle}"
+                                                 HorizontalAlignment="Left"
+                                                 IsChecked="{Binding CategoryAttributes.IsPerformanceLog, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <TextBlock Grid.Row="4"
+                                           Grid.Column="0"
+                                           Text="Format"
+                                           Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox Grid.Row="4"
+                                          Grid.Column="1"
+                                          SelectionChanged="OnComboBoxSelectionChanged"
+                                          Style="{StaticResource InputComboBoxStyle}"
+                                          ItemsSource="{Binding Source={StaticResource FileFormatValues}}"
+                                          SelectedItem="{Binding CategoryAttributes.FileFormat, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <TextBlock Grid.Row="5"
+                                           Grid.Column="0"
+                                           Text="Min Level"
+                                           Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox Grid.Row="5"
+                                          Grid.Column="1"
+                                          SelectionChanged="OnComboBoxSelectionChanged"
+                                          Style="{StaticResource InputComboBoxStyle}"
+                                          ItemsSource="{Binding Source={StaticResource LogLevelValues}}"
+                                          SelectedItem="{Binding CategoryAttributes.MinLevel, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <TextBlock Grid.Row="6"
+                                           Grid.Column="0"
+                                           Text="Worker Mode"
+                                           Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox Grid.Row="6"
+                                          Grid.Column="1"
+                                          SelectionChanged="OnComboBoxSelectionChanged"
+                                          Style="{StaticResource InputComboBoxStyle}"
+                                          ItemsSource="{Binding Source={StaticResource WorkerModeValues}}"
+                                          SelectedItem="{Binding CategoryAttributes.WorkerMode, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <TextBlock Grid.Row="7"
+                                           Grid.Column="0"
+                                           Text="Template"
+                                           Style="{StaticResource FieldLabelStyle}" />
+
+                                <ui:TextBox Grid.Row="7"
+                                            x:Name="templateTextbox"
+                                            Grid.Column="1"
+                                            IsReadOnlyCaretVisible='True'
+                                            Margin='5'
+                                            LostFocus="OnTextboxFocusLost"
+                                            Text="{Binding CategoryAttributes.Template, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </Grid>
+                        </Border>
+                        <!-- Chain Service -->
+                        <Border Grid.Column="0"
+                                Grid.Row="2">
+                            <Border.Style>
+                                <Style TargetType="Border"
+                                       BasedOn="{StaticResource CardStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChainSettingsChanged, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                     Value="True">
+                                            <Setter Property="BorderBrush"
+                                                    Value="Red" />
+                                            <Setter Property="BorderThickness"
+                                                    Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid Grid.Row="0"
+                                      Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0"
+                                                Orientation="Horizontal">
+                                        <ui:SymbolIcon Symbol="Link24"
+                                                       Style="{StaticResource SectionHeaderIconStyle}" />
+                                        <TextBlock Text="Chain Service"
+                                                   Style="{StaticResource SectionHeaderStyle}" />
+                                    </StackPanel>
+                                    <ui:ToggleSwitch Grid.Column="1"
+                                                     Checked="OnCheckChanged"
+                                                     Unchecked="OnCheckChanged"
+                                                     Style="{StaticResource AppToggleSwitchStyle}"
+                                                     IsChecked="{Binding CategoryAttributes.EnableAuditChain, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </Grid>
+                                <Grid Grid.Row="1"
+                                      Style="{StaticResource FieldGridStyle}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Service Type"
+                                               Style="{StaticResource FieldLabelStyle}" />
+                                    <ComboBox Grid.Column="1"
+                                              SelectionChanged="OnComboBoxSelectionChanged"
+                                              Style="{StaticResource InputComboBoxStyle}"
+                                              ItemsSource="{Binding Source={StaticResource ChainServiceTypeValues}}"
+                                              SelectedItem="{Binding CategoryAttributes.ChainServiceType, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                        <!-- Log Sink -->
+                        <Border Grid.Column="1"
+                                Grid.Row="0">
+                            <Border.Style>
+                                <Style TargetType="Border"
+                                       BasedOn="{StaticResource CardStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSinkSettingsChanged, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                     Value="True">
+                                            <Setter Property="BorderBrush"
+                                                    Value="Red" />
+                                            <Setter Property="BorderThickness"
+                                                    Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0"
+                                            Orientation="Horizontal"
+                                            Margin="0,0,0,12">
+                                    <ui:SymbolIcon Symbol="SaveEdit20"
+                                                   Style="{StaticResource SectionHeaderIconStyle}" />
+                                    <TextBlock Text="Log Sink"
+                                               Style="{StaticResource SectionHeaderStyle}" />
+                                </StackPanel>
+                                <Grid Grid.Row="1"
+                                      Style="{StaticResource FieldGridStyle}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Sink Mode"
+                                               Style="{StaticResource FieldLabelStyle}" />
+                                    <ComboBox Grid.Column="1"
+                                              SelectionChanged="OnComboBoxSelectionChanged"
+                                              Style="{StaticResource InputComboBoxStyle}"
+                                              ItemsSource="{Binding Source={StaticResource SinkModeValues}}"
+                                              SelectedItem="{Binding CategoryAttributes.SinkMode, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </Grid>
+                                <Grid Grid.Row="2"
+                                      Style="{StaticResource FieldGridStyle}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Connection"
+                                               Style="{StaticResource FieldLabelStyle}" />
+                                    <ui:TextBox Grid.Column="1"
+                                                x:Name="connectionStrTextbox"
+                                                IsReadOnlyCaretVisible='True'
+                                                Margin='5'
+                                                LostFocus="OnTextboxFocusLost"
+                                                Text="{Binding CategoryAttributes.ConnectionString, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                        <!-- Flush and Buffer -->
+                        <Border Grid.Column="1"
+                                Grid.Row="1">
+                            <Border.Style>
+                                <Style TargetType="Border"
+                                       BasedOn="{StaticResource CardStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsBufferSettingsChanged, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                     Value="True">
+                                            <Setter Property="BorderBrush"
+                                                    Value="Red" />
+                                            <Setter Property="BorderThickness"
+                                                    Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0"
+                                            Orientation="Horizontal"
+                                            Margin="0,0,0,12">
+                                    <ui:SymbolIcon Symbol="Stack24"
+                                                   Style="{StaticResource SectionHeaderIconStyle}" />
+                                    <TextBlock Text="Flush and Buffer"
+                                               Style="{StaticResource SectionHeaderStyle}" />
+                                </StackPanel>
+                                <Grid Grid.Row="1"
+                                      Style="{StaticResource FieldGridStyle}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Flush Mode"
+                                               Style="{StaticResource FieldLabelStyle}" />
+                                    <ComboBox Grid.Column="1"
+                                              SelectionChanged="OnComboBoxSelectionChanged"
+                                              Style="{StaticResource InputComboBoxStyle}"
+                                              ItemsSource="{Binding Source={StaticResource FlushModeValues}}"
+                                              SelectedItem="{Binding CategoryAttributes.FlushMode, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </Grid>
+                                <Grid Grid.Row="2"
+                                      Style="{StaticResource FieldGridStyle}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Buffer Size"
+                                               Style="{StaticResource FieldLabelStyle}" />
+                                    <local:NumericSpinBoxUserControl Grid.Column="1"
+                                                                     x:Name="bufferSizeSpinbox"
+                                                                     Width="200"
+                                                                     HorizontalAlignment="Left"
+                                                                     MinValue="100"
+                                                                     MaxValue="10000000"
+                                                                     Margin='5'
+                                                                     ValueChanged="OnSpinBoxValueChanged"
+                                                                     DefaultValue="{Binding CategoryAttributes.BufferSizeInBytes, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                        <!-- Log Rotation -->
+                        <Border Grid.Column="1"
+                                Grid.Row="2">
+                            <Border.Style>
+                                <Style TargetType="Border"
+                                       BasedOn="{StaticResource CardStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsLogRotationSettingsChanged, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                     Value="True">
+                                            <Setter Property="BorderBrush"
+                                                    Value="Red" />
+                                            <Setter Property="BorderThickness"
+                                                    Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0"
+                                            Orientation="Horizontal"
+                                            Margin="0,0,0,10">
+                                    <ui:SymbolIcon Symbol="ArrowClockwise24"
+                                                   Style="{StaticResource SectionHeaderIconStyle}" />
+                                    <TextBlock Text="Log Rotation"
+                                               Style="{StaticResource SectionHeaderStyle}" />
+                                </StackPanel>
+                                <ui:ToggleSwitch Grid.Row="0"
+                                                 Checked="OnCheckChanged"
+                                                 Unchecked="OnCheckChanged"
+                                                 Style="{StaticResource AppToggleSwitchStyle}"
+                                                 HorizontalAlignment="Right"
+                                                 IsChecked="{Binding CategoryAttributes.EnableFileSizeRotation, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <Grid Grid.Row="1"
+                                      Style="{StaticResource FieldGridStyle}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Max Log Size (Bytes)"
+                                               Style="{StaticResource FieldLabelStyle}" />
+                                    <local:NumericSpinBoxUserControl Grid.Column="1"
+                                                                     x:Name="maxLogSizeSpinbox"
+                                                                     Width="200"
+                                                                     HorizontalAlignment="Left"
+                                                                     MinValue="1000"
+                                                                     MaxValue="{x:Static sys:Double.MaxValue}"
+                                                                     Margin='5'
+                                                                     ValueChanged="OnSpinBoxValueChanged"
+                                                                     DefaultValue="{Binding CategoryAttributes.MaxFileSizeBytes, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
